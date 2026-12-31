@@ -5,6 +5,7 @@
 </head>
 <body>
   <a class="skip-link mono" href="#main">Skip to content</a>
+  {{ partial "consent.html" . }}
   {{ partial "header.html" . }}
   <main id="main">
     {{ block "main" . }}{{ end }}

@@ -16,7 +16,7 @@
           {{- /* Linked only while the page is published. While the
                  Documentation page is a draft, its link goes to
                  params.docs.url instead, if that is set. */ -}}
-          {{- range slice "/docs" "/about" }}
+          {{- range slice "/docs" "/about" "/privacy" }}
           {{- $page := site.GetPage . }}
           {{- if and $page $page.File (not $page.Draft) }}
           <li><a href="{{ $page.RelPermalink }}">{{ $page.Title }}</a></li>
@@ -25,6 +25,11 @@
           <li><a href="{{ . }}" rel="noopener external">Documentation</a></li>
           {{- end }}{{ end }}
           {{- end }}
+          {{- end }}
+          {{- /* Opens the analytics banner again. It needs the script, which
+                 shows it; see consent.html. */ -}}
+          {{- if site.Config.Services.GoogleAnalytics.ID }}
+          <li data-consent-show hidden><button class="footer-col__button" type="button" data-consent-open>Cookie settings</button></li>
           {{- end }}
         </ul>
       </div>

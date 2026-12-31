@@ -60,6 +60,22 @@ disableHugoGeneratorInject = true
   [params.docs]
     url = 'https://github.com/r3d1-dev/rgb-shades'   # TODO: the documentation folder (see misc/TODO.md)
 
+  # "Notify me" form on product pages that have no marketplace listing yet.
+  # "url" is the address of the Google Apps Script web app that saves each
+  # sign-up in a Google Sheet (it ends in /exec). Empty means no form. See
+  # "Notify form" in README.md.
+  [params.notify]
+    url = 'https://script.google.com/macros/s/AKfycbxBQw5OezikCDXHmlusEgCIvriQgbN5oy9NK9zrrNypCyCeCsHoxdJ2tWegjN4QHQB5/exec'
+
+# Google Analytics. "id" is the property's Measurement ID (G-...). While it
+# is set, visitors are asked in a banner whether their visit may be counted,
+# and Google Analytics loads only after they accept, and only on the published
+# site, never in the local preview. Empty turns all of it off: no banner, no
+# script, no "Cookie settings" link. See "Analytics" in README.md.
+[services]
+  [services.googleAnalytics]
+    id = 'G-DWVVWH06B2'
+
 [menus]
   [[menus.main]]
     name = 'Products'

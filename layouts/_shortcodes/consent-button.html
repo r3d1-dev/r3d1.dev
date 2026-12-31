@@ -1,0 +1,5 @@
+{{- /* A button that opens the analytics banner again, for the Privacy page.
+       Prints nothing while no Google Analytics ID is set. */ -}}
+{{- if site.Config.Services.GoogleAnalytics.ID -}}
+<p data-consent-show hidden><button class="btn btn--secondary" type="button" data-consent-open>Change your choice</button></p>
+{{- end -}}

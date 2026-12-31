@@ -1,0 +1,19 @@
+{{- /* Analytics consent banner. assets/js/analytics.js shows it until the
+       visitor answers, and "Cookie settings" in the footer opens it again.
+       It is rendered only while a Google Analytics ID is set in hugo.toml.
+       Only the published build carries data-analytics-live, so the local
+       preview shows the banner but never loads Google Analytics. */ -}}
+{{- with site.Config.Services.GoogleAnalytics.ID -}}
+<section class="consent" id="consent" aria-labelledby="consent-title" tabindex="-1" data-analytics-id="{{ . }}"{{ if hugo.IsProduction }} data-analytics-live{{ end }} hidden>
+  <div class="consent__head">
+    <p class="consent__title mono" id="consent-title">Analytics</p>
+    <p class="consent__status mono" data-consent-status data-on="Currently on" data-off="Currently off" hidden></p>
+  </div>
+  <p class="consent__text">Count your visit with Google Analytics? It runs and sets cookies only if you accept.
+    {{- with site.GetPage "/privacy" }} <a href="{{ .RelPermalink }}">What is collected</a>{{ end }}</p>
+  <div class="consent__actions">
+    <button class="btn btn--secondary" type="button" data-consent="denied">Decline</button>
+    <button class="btn btn--secondary" type="button" data-consent="granted">Accept</button>
+  </div>
+</section>
+{{- end -}}

@@ -1,0 +1,27 @@
+{{- /* "Notify me" form: collects an email address to write to once, when the
+       product goes on sale. It posts to the Google Apps Script web app named
+       by params.notify.url in hugo.toml, which saves a row in a Google Sheet
+       (see "Notify form" in README.md). assets/js/notify.js sends it without
+       leaving the page; without the script the browser posts the form itself.
+       Params: page   the product page
+               url    the web app's address */ -}}
+{{- $page := .page -}}
+{{- $email := site.Params.contact.email -}}
+<form class="notify" action="{{ .url }}" method="post" data-notify data-contact="{{ $email }}">
+  <div class="notify__fields" data-notify-fields>
+    <label class="notify__label mono" for="notify-email">Get one email when it goes on sale</label>
+    <div class="notify__row">
+      <input class="notify__input" id="notify-email" type="email" name="email" required maxlength="254" autocomplete="email" placeholder="you@example.com">
+      <button class="btn btn--primary" type="submit"><span>Notify me</span>{{ partial "icon.html" (dict "name" "arrow-right") }}</button>
+    </div>
+    <input type="hidden" name="product" value="{{ $page.File.ContentBaseName }}">
+    <input type="hidden" name="page" value="{{ $page.RelPermalink }}">
+    {{- /* A trap for bots: people do not see or fill this field. */}}
+    <p class="visually-hidden" aria-hidden="true"><label>Leave this empty <input type="text" name="website" tabindex="-1" autocomplete="off"></label></p>
+    <p class="purchase__note">R3D1 keeps your address in a Google Sheet and uses it for that one email. To be removed, write to <a href="mailto:{{ $email }}">{{ $email }}</a>.{{ with site.GetPage "/privacy" }} <a href="{{ .RelPermalink }}">Privacy</a>{{ end }}</p>
+  </div>
+  <p class="notify__status" role="status" tabindex="-1" data-notify-status hidden></p>
+</form>
+{{ with resources.Get "js/notify.js" | minify | fingerprint -}}
+<script src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" defer></script>
+{{- end }}

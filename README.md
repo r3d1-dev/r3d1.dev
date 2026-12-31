@@ -72,10 +72,11 @@ the briefs, the logo files and text drawn in the Pencil design.
 
 | Path | What it holds |
 | --- | --- |
-| `hugo.toml` | Site address (domain), contact address, site title, header menu, share picture, studio logo, footer storefronts, GitHub link and the footer's Documentation link |
+| `hugo.toml` | Site address (domain), contact address, site title, header menu, share picture, studio logo, footer storefronts, GitHub link, the footer's Documentation link and the Google Analytics ID |
 | `content/_index.md` | Homepage copy: hero and philosophy |
 | `content/products/rgb-shades/index.md` | Everything on the product page, as front matter |
 | `content/about.md` | About page |
+| `content/privacy.md` | Privacy page: what the site collects, and the visitor's analytics choice |
 | `content/docs/_index.md` | Documentation index with the planned guides. A draft for now: see "Drafts" |
 | `layouts/home.html` | Homepage |
 | `layouts/products/page.html` | Product page template, reused by every product |
@@ -85,10 +86,13 @@ the briefs, the logo files and text drawn in the Pencil design.
 | `layouts/_partials/head/structured-data.html` | Structured data (JSON-LD) built from the front matter |
 | `layouts/robots.txt` | `robots.txt`, with the sitemap address |
 | `layouts/_shortcodes/email.html` | The contact address as a mail link, for use in Markdown: `{{< email >}}` |
+| `layouts/_shortcodes/consent-button.html` | A button that opens the analytics banner again, for the Privacy page: `{{< consent-button >}}` |
+| `layouts/_shortcodes/notify-form-text.html` | Text on the Privacy page that shows only while the "Notify me" form is switched on, or with `off` only while it is not |
+| `layouts/_partials/consent.html` | The analytics consent banner |
 | `layouts/_markup/render-link.html` | Links written in Markdown; links to other sites get `rel="noopener external"` |
 | `assets/css/tokens.css` | Design tokens, same names as the Pencil variables. `--container-max` (1920px) caps the layout width |
 | `assets/css/components.css`, `sections.css` | Component and page-section styles |
-| `assets/js/nav.js`, `lightbox.js` | The phone menu, and the photo viewer on product pages |
+| `assets/js/nav.js`, `lightbox.js`, `analytics.js` | The phone menu, the photo viewer on product pages, and analytics with its consent banner |
 | `static/fonts/` | Self-hosted Space Grotesk and JetBrains Mono (OFL-1.1) |
 | `static/favicon.svg`, `favicon.ico`, `apple-touch-icon.png` | The browser-tab and home-screen icon |
 | `assets/images/share-card.png`, `logo.png` | The picture shown when a link is shared, and the studio's logo for search engines |
@@ -184,6 +188,42 @@ background. `favicon.svg` is the source. `favicon.ico` (16, 32 and 48 pixels)
 and `apple-touch-icon.png` (180 pixels, with a wider margin) are rendered
 from it, so render them again if the SVG changes.
 
+## Analytics
+
+The site counts visits with Google Analytics, and only for visitors who
+agree to it.
+
+- **The setting** is `id` under `[services.googleAnalytics]` in `hugo.toml`:
+  the property's Measurement ID, which starts with `G-`. Empty turns
+  analytics off entirely: no banner, no script and no "Cookie settings" link.
+- **The banner** asks each visitor once, with Accept and Decline as two
+  equal buttons. Before an answer, and after Decline, Google Analytics is
+  not loaded: it gets no data and sets no cookies. Google's script is
+  fetched only after Accept.
+- **The answer** is kept in the visitor's browser (local storage, not a
+  cookie) for six months, then the banner asks again.
+- **Changing it:** "Cookie settings" in the footer and the button on the
+  Privacy page open the banner again. Switching analytics off stops the
+  sending and deletes the Google Analytics cookies.
+- **Advertising features are off:** the script turns off Google signals and
+  ad personalisation.
+- **The local preview never counts a visit.** `hugo server` shows the banner
+  so it can be checked, but only the published build loads Google Analytics.
+- **Without JavaScript** there is no banner and no analytics.
+
+The parts are `layouts/_partials/consent.html` (the banner),
+`assets/js/analytics.js` and the "Analytics consent banner" block in
+`assets/css/components.css`. The banner's wording is in `consent.html`.
+
+`content/privacy.md` tells visitors all of this, and the banner links to
+it. Keep the page in step with the setting: if analytics is removed, remove
+its section there, and if another tool is added, describe it there first.
+The page's text about the "Notify me" form switches by itself: it shows
+while `params.notify.url` is set and is left out while it is empty.
+
+To check it on the published site: open the site, choose Accept, and look
+for the visit in the Realtime report in Google Analytics.
+
 ## Photos
 
 Put image files next to the product's `index.md` and list them under `photos`
@@ -239,6 +279,37 @@ To go live: list R3D1's own photos under `photos`, delete the six
 `temporary-*.jpg` files, and remove `temporary` and `credit`. One
 photo can also carry its own `temporary` and `credit`, which override the
 shared ones.
+
+## Notify form
+
+While a product has no marketplace listing, its page can show a small form
+under "Where to buy": an email field and a "Notify me" button. Each sign-up becomes a row in a Google Sheet, saved by a
+Google Apps Script web app. The site itself stores nothing.
+
+The form shows only while `params.notify.url` in `hugo.toml` is set and no
+marketplace has a link. To set it up:
+
+1. Create a Google Sheet. In it, open Extensions → Apps Script.
+2. Replace the editor's contents with `misc/notify-form/Code.gs` and save.
+3. Deploy → New deployment → type "Web app". Set "Execute as" to yourself
+   and "Who has access" to "Anyone". Approve the access Google asks for.
+4. Copy the web app address, which ends in `/exec`, into `params.notify.url`.
+
+After a change to the script, use Deploy → Manage deployments → edit → "New
+version", so the address stays the same.
+
+- **What is saved:** time, email, product and page, in a tab named
+  `Signups`. The same address for the same product is saved once.
+- **Spam:** a hidden field that only bots fill; those submissions are dropped.
+- **No confirmation email is sent.** The form's note says the address is used
+  for one email and how to be removed. Removing someone means deleting the row.
+- **Analytics:** a sign-up is counted as the event `notify_signup`, for
+  visitors who accepted analytics.
+- **Without JavaScript** the browser posts the form itself and shows a short
+  reply page from Google.
+
+The parts are `layouts/_partials/notify-form.html`, `assets/js/notify.js` and
+the "Notify me" block in `assets/css/sections.css`.
 
 ## Drafts
 

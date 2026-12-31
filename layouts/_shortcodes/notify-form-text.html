@@ -1,0 +1,9 @@
+{{- /* Text that depends on the "Notify me" form, for the Privacy page.
+       Used as a pair around Markdown, with the percent form of a shortcode.
+       Without a parameter the text is printed only while the form is
+       switched on, which is while params.notify.url in hugo.toml is set.
+       With the parameter "off" it is printed only while the form is off. */ -}}
+{{- $on := false -}}
+{{- with site.Params.notify }}{{ with partial "ext-url.html" .url }}{{ $on = true }}{{ end }}{{ end -}}
+{{- $wanted := ne (.Get 0) "off" -}}
+{{- if eq $on $wanted }}{{ .Inner }}{{ end -}}

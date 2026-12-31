@@ -473,6 +473,68 @@
   line-height: 1.5;
 }
 
+.purchase__note a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+/* "Notify me" form under the marketplace rows. */
+
+.notify {
+  margin-top: 12px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+
+.notify__fields {
+  display: grid;
+  gap: 12px;
+}
+
+.notify__fields[hidden] {
+  display: none;
+}
+
+.notify__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.notify__input {
+  flex: 1 1 14rem;
+  min-width: 0;
+  padding: 13px 14px;
+  border: 1px solid var(--ink);
+  border-radius: 0;
+  background-color: var(--bg);
+  color: var(--ink);
+  font: inherit;
+}
+
+.notify__input::placeholder {
+  color: var(--ink-muted);
+}
+
+.notify .btn {
+  flex: 1 0 auto;
+  cursor: pointer;
+}
+
+.notify .btn:disabled {
+  cursor: progress;
+  opacity: 0.6;
+}
+
+.notify__status {
+  line-height: 1.5;
+}
+
+.notify__status--error {
+  color: var(--red);
+}
+
 @media (min-width: 64rem) {
   .product-hero {
     grid-template-columns: minmax(0, 728fr) minmax(0, 520fr);
@@ -741,6 +803,11 @@
 
 .prose strong {
   font-weight: 500;
+}
+
+.prose code {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
 }
 
 @media (min-width: 64rem) {

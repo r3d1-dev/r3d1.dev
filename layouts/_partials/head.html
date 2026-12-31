@@ -63,6 +63,12 @@
 {{ with resources.Get "js/nav.js" | minify | fingerprint -}}
 <script src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" defer></script>
 {{- end }}
+{{- /* Analytics and its consent banner, while a Google Analytics ID is set. */ -}}
+{{- if site.Config.Services.GoogleAnalytics.ID }}
+{{ with resources.Get "js/analytics.js" | minify | fingerprint -}}
+<script src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" defer></script>
+{{- end }}
+{{- end }}
 {{- /* The photo viewer, on pages that list photos. */ -}}
 {{- if and .IsPage .Params.photos }}
 {{ with resources.Get "js/lightbox.js" | minify | fingerprint -}}

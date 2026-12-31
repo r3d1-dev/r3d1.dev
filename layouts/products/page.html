@@ -96,6 +96,11 @@
       {{- with .Params.purchase_note }}
       <p class="purchase__note">{{ . }}</p>
       {{- end }}
+      {{- /* Until a marketplace has a link, visitors can leave an email
+             address instead, if the form's address is set in hugo.toml. */ -}}
+      {{- if not $listed }}{{ with site.Params.notify }}{{ with partial "ext-url.html" .url }}
+      {{ partial "notify-form.html" (dict "page" $ "url" .) }}
+      {{- end }}{{ end }}{{ end }}
     </div>
   </div>
 </section>
