@@ -1,0 +1,42 @@
+{{- /* Catalog card for one product page. Context: the product page. */ -}}
+{{- $listed := slice -}}
+{{- range .Params.marketplaces }}{{ if partial "ext-url.html" .url }}{{ $listed = $listed | append .name }}{{ end }}{{ end -}}
+<article class="product-card">
+  <div class="product-card__photo">
+    {{- partial "photo.html" (dict
+      "page" .
+      "image" (index (.Params.photos.gallery | default slice) 0)
+      "variant" "card"
+      "fig" "Fig. 01"
+      "subject" (printf "%s / %s" .Title .Params.revision)
+      "sizes" "(min-width: 64rem) 60vw, 100vw") -}}
+  </div>
+  <div class="product-card__details">
+    <div class="tag-row">
+      {{- partial "tag.html" (dict "state" "label" "text" .Params.revision) -}}
+      {{- with .Params.status }}{{ partial "tag.html" (dict "state" .state "text" .text) }}{{ end -}}
+    </div>
+    <div class="product-card__heading">
+      <h3 class="product-card__title"><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
+      <p class="product-card__desc">{{ .Params.lead }}</p>
+    </div>
+    <dl class="product-card__specs">
+      {{- range .Params.card_specs }}
+      <div class="product-card__spec">
+        <dt class="product-card__spec-label mono">{{ .label }}</dt>
+        <dd>{{ .value }}</dd>
+      </div>
+      {{- end }}
+    </dl>
+    <div class="product-card__footer">
+      {{- partial "button.html" (dict "text" "View product" "context" .Title "href" .RelPermalink) -}}
+      <p class="product-card__note mono">
+        {{- if $listed -}}
+          Sold on {{ delimit $listed ", " " and " }} — external marketplace
+        {{- else -}}
+          Not yet listed — marketplace listings planned
+        {{- end -}}
+      </p>
+    </div>
+  </div>
+</article>

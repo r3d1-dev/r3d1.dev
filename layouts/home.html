@@ -1,0 +1,109 @@
+{{ define "main" }}
+{{- $products := (where site.RegularPages "Section" "products").ByWeight -}}
+{{- $featured := site.GetPage (.Params.featured | default "") | default (index $products 0) -}}
+<section class="hero" id="hero">
+  <p class="hero__eyebrow mono">{{ .Params.eyebrow }}</p>
+  <h1 class="hero__headline">
+    {{- $last := sub (len .Params.headline) 1 -}}
+    {{- range $i, $line := .Params.headline -}}
+      {{- if and (eq $i $last) (strings.HasSuffix $line ".") -}}
+        <span class="hero__line">{{ strings.TrimSuffix "." $line }}<span class="hero__period">.</span></span>
+      {{- else -}}
+        <span class="hero__line">{{ $line }}</span>{{ " " }}
+      {{- end -}}
+    {{- end -}}
+  </h1>
+  <div class="hero__intro">
+    <p class="hero__lead">{{ .Params.lead }}</p>
+    <div class="hero__actions">
+      {{- with $featured }}{{ partial "button.html" (dict "text" (printf "View %s" .Title) "href" .RelPermalink) }}{{ end -}}
+      {{- partial "button.html" (dict "kind" "secondary" "text" "Read the philosophy" "icon" "arrow-down" "href" "#philosophy") -}}
+    </div>
+  </div>
+  {{- with $featured }}
+  <div class="hero__figure">
+    {{- partial "photo.html" (dict
+      "page" .
+      "image" .Params.photos.hero
+      "variant" "hero"
+      "fig" "Fig. 01"
+      "note" (printf "Photograph of %s to be added" .Title)
+      "subject" (printf "%s / %s" .Title .Params.revision)
+      "loading" "eager") -}}
+    <dl class="title-block">
+      <div class="title-block__cell">
+        <dt class="title-block__label mono">Product</dt>
+        <dd class="title-block__value">{{ .Title }}</dd>
+      </div>
+      <div class="title-block__cell">
+        <dt class="title-block__label mono">Revision</dt>
+        <dd class="title-block__value">{{ .Params.revision }}</dd>
+      </div>
+      <div class="title-block__cell">
+        <dt class="title-block__label mono">Platform</dt>
+        <dd class="title-block__value">{{ .Params.platform }}</dd>
+      </div>
+      {{- with .Params.status }}
+      <div class="title-block__cell">
+        <dt class="title-block__label mono">Status</dt>
+        <dd>{{ partial "tag.html" (dict "state" .state "text" .text "short" .short) }}</dd>
+      </div>
+      {{- end }}
+    </dl>
+  </div>
+  {{- end }}
+</section>
+
+{{ with .Params.philosophy -}}
+<section class="section philosophy surface-dark" id="philosophy">
+  <div class="philosophy__header">
+    {{ partial "section-label.html" "Philosophy" }}
+    <h2 class="philosophy__statement h2">{{ .statement }}</h2>
+  </div>
+  <ol class="philosophy__list">
+    {{- range $i, $p := .principles }}
+    <li class="philosophy__row">
+      <span class="philosophy__index mono" aria-hidden="true">{{ printf "%02d" (add $i 1) }}</span>
+      <h3 class="philosophy__word">{{ $p.word }}</h3>
+      <p class="philosophy__desc">{{ $p.text }}</p>
+    </li>
+    {{- end }}
+  </ol>
+  {{- with .legend }}
+  <div class="legend">
+    <div class="legend__intro">
+      <h3 class="h3">{{ .title }}</h3>
+      <p class="body-muted">{{ .body }}</p>
+    </div>
+    <dl class="legend__list">
+      {{- range .rows }}
+      <div class="legend__row">
+        <dt class="legend__term">{{ partial "tag.html" (dict "state" .state) }}</dt>
+        <dd class="legend__def">{{ .text }}</dd>
+      </div>
+      {{- end }}
+    </dl>
+  </div>
+  {{- end }}
+</section>
+{{- end }}
+
+<section class="section products" id="products">
+  <div class="products__header">
+    <div class="products__heading">
+      {{ partial "section-label.html" "Products" }}
+      <h2 class="h2">{{ .Params.products.title }}</h2>
+    </div>
+    {{- /* The counter appears once there is more than one product. */ -}}
+    {{- $n := len $products }}
+    {{- if gt $n 1 }}
+    <p class="products__count mono">{{ printf "Catalog 01–%02d / %02d" $n $n }}</p>
+    {{- end }}
+  </div>
+  <div class="products__list">
+    {{- range $products }}
+    {{ partial "product-card.html" . }}
+    {{- end }}
+  </div>
+</section>
+{{ end }}

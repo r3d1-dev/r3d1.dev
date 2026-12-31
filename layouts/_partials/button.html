@@ -1,0 +1,15 @@
+{{- /* Button. Params: text, href, kind (primary | secondary | planned),
+       icon (optional), context (optional, extra words for screen readers). */ -}}
+{{- $kind := .kind | default "primary" -}}
+{{- $icon := .icon | default (cond (eq $kind "planned") "circle-dashed" "arrow-right") -}}
+{{- if and .href (ne $kind "planned") -}}
+<a class="btn btn--{{ $kind }}" href="{{ .href }}">
+  <span>{{ .text }}{{ with .context }}<span class="visually-hidden">: {{ . }}</span>{{ end }}</span>
+  {{- partial "icon.html" (dict "name" $icon) -}}
+</a>
+{{- else -}}
+<span class="btn btn--planned">
+  <span>{{ .text }}</span>
+  {{- partial "icon.html" (dict "name" $icon) -}}
+</span>
+{{- end -}}

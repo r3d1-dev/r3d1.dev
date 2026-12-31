@@ -1,0 +1,100 @@
+{{- /* Structured data (JSON-LD) for search engines: the studio, the site and
+       this page. A product page adds the product, its breadcrumb and its FAQ.
+       Every value comes from the front matter the page already shows, so
+       nothing is stated here that a visitor cannot read.
+       Params: page, title, description. */ -}}
+{{- $p := .page -}}
+{{- $home := site.Home.Permalink -}}
+{{- $lang := site.Language.Locale -}}
+{{- $orgId := printf "%s#organization" $home -}}
+{{- $siteId := printf "%s#website" $home -}}
+{{- $pageId := printf "%s#webpage" $p.Permalink -}}
+
+{{- /* The studio. Storefront and GitHub links are listed once they exist. */ -}}
+{{- $org := dict "@type" "Organization" "@id" $orgId "name" site.Title "url" $home "description" site.Params.description -}}
+{{- /* Its logo: params.studio.logo, a picture under assets. */ -}}
+{{- with site.Params.studio.logo -}}
+  {{- with resources.Get . -}}
+    {{- $org = merge $org (dict "logo" (dict "@type" "ImageObject" "@id" (printf "%s#logo" $home) "url" .Permalink "width" .Width "height" .Height "caption" site.Title)) -}}
+  {{- else -}}
+    {{- errorf "hugo.toml: params.studio.logo %q was not found under assets." . -}}
+  {{- end -}}
+{{- end -}}
+{{- with site.Params.studio.locality -}}
+  {{- $address := dict "@type" "PostalAddress" "addressLocality" . -}}
+  {{- with site.Params.studio.country }}{{ $address = merge $address (dict "addressCountry" .) }}{{ end -}}
+  {{- $org = merge $org (dict "address" $address) -}}
+{{- end -}}
+{{- $sameAs := slice -}}
+{{- range site.Params.marketplaces }}{{ with partial "ext-url.html" .url }}{{ $sameAs = $sameAs | append . }}{{ end }}{{ end -}}
+{{- with partial "ext-url.html" site.Params.github.url }}{{ $sameAs = $sameAs | append . }}{{ end -}}
+{{- with $sameAs }}{{ $org = merge $org (dict "sameAs" .) }}{{ end -}}
+
+{{- $website := dict "@type" "WebSite" "@id" $siteId "url" $home "name" site.Title "description" site.Params.description "inLanguage" $lang "publisher" (dict "@id" $orgId) -}}
+
+{{- $page := dict "@type" ($p.Params.schema_type | default "WebPage") "@id" $pageId "url" $p.Permalink "name" .title "description" .description "inLanguage" $lang "isPartOf" (dict "@id" $siteId) -}}
+{{- if or $p.IsHome (eq $p.Params.schema_type "AboutPage") }}{{ $page = merge $page (dict "about" (dict "@id" $orgId)) }}{{ end -}}
+
+{{- $graph := slice $org $website -}}
+
+{{- if and $p.IsPage (eq $p.Section "products") -}}
+  {{- $productId := printf "%s#product" $p.Permalink -}}
+  {{- $crumbId := printf "%s#breadcrumb" $p.Permalink -}}
+  {{- $product := dict "@type" "Product" "@id" $productId "name" $p.Title "description" .description "url" $p.Permalink "brand" (dict "@type" "Brand" "name" site.Title) "manufacturer" (dict "@id" $orgId) -}}
+
+  {{- /* Specification rows, except those still marked TBD or planned. */ -}}
+  {{- $props := slice -}}
+  {{- range $p.Params.specs.rows -}}
+    {{- if not (in (slice "tbd" "planned" "pending") (.state | default "")) -}}
+      {{- $props = $props | append (dict "@type" "PropertyValue" "name" .label "value" .value) -}}
+    {{- end -}}
+  {{- end -}}
+  {{- with $props }}{{ $product = merge $product (dict "additionalProperty" .) }}{{ end -}}
+
+  {{- /* Photographs, once files are listed under photos. Temporary photos
+         show someone else's product, so they are never listed here. */ -}}
+  {{- $images := slice -}}
+  {{- with $p.Params.photos -}}
+    {{- $allTemporary := .temporary | default false -}}
+    {{- range (.gallery | default slice) | append (.hero | default dict) (.detail | default dict) -}}
+      {{- $temporary := $allTemporary -}}
+      {{- if isset . "temporary" }}{{ $temporary = .temporary }}{{ end -}}
+      {{- if $temporary }}{{ continue }}{{ end -}}
+      {{- with .src }}{{ with $p.Resources.Get . -}}
+        {{- if eq .MediaType.SubType "svg" }}{{ $images = $images | append .Permalink }}{{ else }}{{ $images = $images | append (.Fit "1600x1600").Permalink }}{{ end -}}
+      {{- end }}{{ end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- with $images | uniq }}{{ $product = merge $product (dict "image" .) }}{{ end -}}
+
+  {{- /* An offer, once a numeric price, its currency and a listing exist:
+         offer: {price: "0.00", currency: EUR, url: https://..., availability: InStock} */ -}}
+  {{- with $p.Params.offer -}}
+    {{- $url := partial "ext-url.html" .url -}}
+    {{- if and .price .currency $url -}}
+      {{- $offer := dict "@type" "Offer" "price" (string .price) "priceCurrency" .currency "url" $url -}}
+      {{- with .availability }}{{ $offer = merge $offer (dict "availability" (printf "https://schema.org/%s" .)) }}{{ end -}}
+      {{- $product = merge $product (dict "offers" $offer) -}}
+    {{- end -}}
+  {{- end -}}
+
+  {{- $crumbs := dict "@type" "BreadcrumbList" "@id" $crumbId "itemListElement" (slice
+        (dict "@type" "ListItem" "position" 1 "name" "Products" "item" (printf "%s#products" $home))
+        (dict "@type" "ListItem" "position" 2 "name" $p.Title "item" $p.Permalink)) -}}
+  {{- $page = merge $page (dict "mainEntity" (dict "@id" $productId) "breadcrumb" (dict "@id" $crumbId)) -}}
+  {{- $graph = $graph | append $page $product $crumbs -}}
+
+  {{- /* The FAQ, when the page shows it. Answers are reduced to plain text. */ -}}
+  {{- $faq := $p.Params.faq | default dict -}}
+  {{- if and $faq.items (not $faq.draft) -}}
+    {{- $questions := slice -}}
+    {{- range $faq.items -}}
+      {{- $answer := .a | markdownify | plainify | htmlUnescape | strings.TrimSpace -}}
+      {{- $questions = $questions | append (dict "@type" "Question" "name" .q "acceptedAnswer" (dict "@type" "Answer" "text" $answer)) -}}
+    {{- end -}}
+    {{- $graph = $graph | append (dict "@type" "FAQPage" "@id" (printf "%s#faq" $p.Permalink) "isPartOf" (dict "@id" $pageId) "mainEntity" $questions) -}}
+  {{- end -}}
+{{- else -}}
+  {{- $graph = $graph | append $page -}}
+{{- end -}}
+<script type="application/ld+json">{{ dict "@context" "https://schema.org" "@graph" $graph | jsonify | safeJS }}</script>

@@ -1,0 +1,23 @@
+{{- /* A plain text page, such as About. The body is the Markdown content. */ -}}
+{{ define "main" }}
+{{- if and (not .Draft) (findRE `\[CONFIRM` .RawContent) -}}
+  {{- errorf "%s still has [CONFIRM: ...] notes. Fill them in, or keep draft: true." .File.Path -}}
+{{- end -}}
+<article class="section text-page" id="page">
+  <div class="columns">
+    <div class="columns__left">
+      {{ partial "section-label.html" .Title }}
+      <h1 class="h2">{{ .Params.heading | default .Title }}</h1>
+      {{- with .Params.lead }}
+      <p class="body-muted">{{ . }}</p>
+      {{- end }}
+      {{- if .Draft }}
+      {{ partial "draft-tag.html" . }}
+      {{- end }}
+    </div>
+    <div class="columns__right prose">
+      {{ .Content }}
+    </div>
+  </div>
+</article>
+{{ end }}

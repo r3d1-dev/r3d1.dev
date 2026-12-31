@@ -1,0 +1,18 @@
+{{- /* Status tag.
+       Params: state (published | planned | pending | tbd | label),
+               text (optional, defaults to the state name),
+               short (optional, shown instead of text below 1024px). */ -}}
+{{- $names := dict "published" "Published" "planned" "Planned" "pending" "Pending" "tbd" "TBD" "label" "" -}}
+{{- $state := .state | default "label" -}}
+{{- if not (isset $names $state) -}}
+  {{- errorf "unknown tag state %q" $state -}}
+{{- end -}}
+{{- $text := .text | default (index $names $state) -}}
+<span class="tag tag--{{ $state }}">
+  {{- if ne $state "label" }}<span class="tag__marker" aria-hidden="true"></span>{{ end -}}
+  {{- with .short -}}
+    <span class="only-wide">{{ $text }}</span><span class="only-narrow">{{ . }}</span>
+  {{- else -}}
+    {{ $text }}
+  {{- end -}}
+</span>

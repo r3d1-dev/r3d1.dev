@@ -1,0 +1,21 @@
+# This repository is the website. Hugo reads content/, layouts/, assets/ and
+# static/ here, with hugo.toml as its settings.
+
+# Working files that are not part of the site: the briefs, the design files,
+# the logo sources and notes. They stay on this computer.
+/misc/
+
+# Editor and assistant settings.
+/.idea/
+/.claude/
+
+# Build output and Hugo's caches. Rebuilt by "hugo".
+/public/
+/resources/_gen/
+/.hugo_build.lock
+
+# macOS folder settings.
+.DS_Store
+
+# Temporary photos:
+/content/**/temporary-*

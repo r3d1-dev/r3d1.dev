@@ -1,0 +1,20 @@
+{{- /* External marketplace link. Params: name, url.
+       No url means the listing is planned: nothing links out, and the
+       Planned tag is the one thing that says so. */ -}}
+{{- $url := partial "ext-url.html" .url -}}
+{{- if $url -}}
+<a class="market market--live" href="{{ $url }}" rel="noopener external">
+  <span class="market__body">
+    <span class="market__name">Buy on {{ .name }}</span>
+    <span class="market__note mono">Opens external marketplace</span>
+  </span>
+  {{- partial "icon.html" (dict "name" "arrow-up-right") -}}
+</a>
+{{- else -}}
+<div class="market market--planned">
+  <div class="market__body">
+    <p class="market__name">{{ .name }}</p>
+  </div>
+  {{- partial "tag.html" (dict "state" "planned") -}}
+</div>
+{{- end -}}

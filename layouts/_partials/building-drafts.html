@@ -1,0 +1,6 @@
+{{- /* True when this build includes drafts (hugo --buildDrafts). Hugo does
+       not tell templates about that flag, so this looks for content/drafts.md,
+       a page that exists only in draft builds. */ -}}
+{{- $on := false -}}
+{{- with site.GetPage "/drafts" }}{{ $on = true }}{{ end -}}
+{{- return $on -}}

@@ -1,0 +1,26 @@
+{{- /* App download for one platform. Params: platform, icon, url.
+       No url means planned: nothing links out. */ -}}
+{{- $url := partial "ext-url.html" .url -}}
+{{- $icon := .icon | default "smartphone" -}}
+{{- if $url -}}
+<a class="download download--live" href="{{ $url }}" rel="noopener external">
+  <span class="download__top">
+    {{- partial "icon.html" (dict "name" $icon "class" "download__icon") -}}
+    {{- partial "icon.html" (dict "name" "download") -}}
+  </span>
+  <span class="download__body">
+    <span class="download__name">{{ .platform }}</span>
+    <span class="download__note mono">Download</span>
+  </span>
+</a>
+{{- else -}}
+<div class="download download--planned">
+  <div class="download__top">
+    {{- partial "icon.html" (dict "name" $icon "class" "download__icon") -}}
+    {{- partial "tag.html" (dict "state" "planned") -}}
+  </div>
+  <div class="download__body">
+    <p class="download__name">{{ .platform }}</p>
+  </div>
+</div>
+{{- end -}}

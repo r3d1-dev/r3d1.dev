@@ -1,0 +1,87 @@
+# The site's address. Every full address the site prints is built from this
+# line: canonical links, share tags, the sitemap, robots.txt, structured data
+# and the address shown in the footer. To move to another domain, change it
+# here, and the contact address below if the mailbox moves too.
+baseURL = 'https://r3d1.dev/'
+locale = 'en'
+title = 'R3D1'
+
+# A studio site with a homepage and product pages. No blog, feeds or taxonomies.
+disableKinds = ['taxonomy', 'term', 'rss']
+enableRobotsTXT = true
+# No <meta name="generator"> on the homepage.
+disableHugoGeneratorInject = true
+
+[params]
+  headline = 'Experimental hardware. Open by design.'
+  description = 'R3D1 is an independent electronics studio in Belgrade, Serbia. It makes programmable hardware you can open up and change.'
+
+  [params.studio]
+    description = 'Independent electronics studio'
+    location = 'Belgrade, Serbia'
+    # The same place, in the form structured data needs.
+    locality = 'Belgrade'
+    country = 'RS'
+    # The studio's logo for search engines: a square picture under assets/.
+    # It is listed for the studio in structured data. Empty means none.
+    logo = 'images/logo.png'
+
+  # The picture shown when a link to the site is shared: a file under
+  # assets/, 1200 x 630 pixels. "alt" says what it shows, for people who
+  # cannot see it. A page can use its own picture (see README.md). Empty
+  # image means none, and links then share as a text card.
+  [params.share]
+    image = 'images/share-card.png'
+    alt = 'The R3D1 logo above the line "Experimental hardware. Open by design."'
+
+  # Contact address. Pages print it with the "email" shortcode, so it is set
+  # in this one place.
+  [params.contact]
+    email = 'contact@r3d1.dev'
+
+  # Storefronts shown in the footer. Leave url empty until the storefront
+  # exists: the footer then shows the name with a PLANNED tag and no link.
+  [[params.marketplaces]]
+    name = 'Tindie'
+    url = ''
+
+  [[params.marketplaces]]
+    name = 'Lectronz'
+    url = ''
+
+  # Studio GitHub organisation. Shown in the footer and listed for the studio
+  # in structured data. Empty means planned, as above.
+  [params.github]
+    url = 'https://github.com/r3d1-dev'
+
+  # Where the footer's "Documentation" link goes while the site's own
+  # Documentation page (content/docs/_index.md) is a draft. Empty means no
+  # link. Once that page is published again the footer links to it instead.
+  [params.docs]
+    url = 'https://github.com/r3d1-dev/rgb-shades'   # TODO: the documentation folder (see misc/TODO.md)
+
+[menus]
+  [[menus.main]]
+    name = 'Products'
+    url = '/#products'
+    weight = 10
+
+  [[menus.main]]
+    name = 'Philosophy'
+    url = '/#philosophy'
+    weight = 20
+
+  [[menus.main]]
+    name = 'About'
+    pageRef = '/about'
+    weight = 30
+
+[markup]
+  [markup.goldmark]
+    [markup.goldmark.renderer]
+      unsafe = false
+
+[module]
+  [module.hugoVersion]
+    extended = false
+    min = '0.146.0'

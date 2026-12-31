@@ -1,0 +1,75 @@
+{{- $products := where site.RegularPages "Section" "products" -}}
+<footer class="site-footer surface-dark" id="footer">
+  <div class="site-footer__top">
+    <div class="site-footer__brand">
+      {{- partial "logo.html" (dict "class" "logo") -}}
+    </div>
+    <div class="site-footer__columns">
+      <div class="footer-col">
+        <h2 class="footer-col__heading mono">Site</h2>
+        <ul class="footer-col__list">
+          <li><a href="{{ "/#products" | relURL }}">Products</a></li>
+          {{- range $products.ByWeight }}
+          <li><a href="{{ .RelPermalink }}">{{ .Title }}</a></li>
+          {{- end }}
+          <li><a href="{{ "/#philosophy" | relURL }}">Philosophy</a></li>
+          {{- /* Linked only while the page is published. While the
+                 Documentation page is a draft, its link goes to
+                 params.docs.url instead, if that is set. */ -}}
+          {{- range slice "/docs" "/about" }}
+          {{- $page := site.GetPage . }}
+          {{- if and $page $page.File (not $page.Draft) }}
+          <li><a href="{{ $page.RelPermalink }}">{{ $page.Title }}</a></li>
+          {{- else if eq . "/docs" }}
+          {{- with site.Params.docs }}{{ with partial "ext-url.html" .url }}
+          <li><a href="{{ . }}" rel="noopener external">Documentation</a></li>
+          {{- end }}{{ end }}
+          {{- end }}
+          {{- end }}
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h2 class="footer-col__heading mono">Buy</h2>
+        <ul class="footer-col__list">
+          {{- range site.Params.marketplaces }}
+          {{- $url := partial "ext-url.html" .url }}
+          <li class="footer-col__item">
+            {{- if $url -}}
+              <a href="{{ $url }}" rel="noopener external">{{ .name }}</a>
+            {{- else -}}
+              <span>{{ .name }}</span>{{ partial "tag.html" (dict "state" "planned") }}
+            {{- end -}}
+          </li>
+          {{- end }}
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h2 class="footer-col__heading mono">Source</h2>
+        <ul class="footer-col__list">
+          {{- $github := partial "ext-url.html" site.Params.github.url }}
+          <li class="footer-col__item">
+            {{- if $github -}}
+              <a href="{{ $github }}" rel="noopener external">GitHub</a>
+            {{- else -}}
+              <span>GitHub</span>{{ partial "tag.html" (dict "state" "planned") }}
+            {{- end -}}
+          </li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h2 class="footer-col__heading mono">Studio</h2>
+        <ul class="footer-col__list">
+          <li>{{ site.Params.studio.description }}</li>
+          <li>{{ site.Params.studio.location }}</li>
+          {{- with (urls.Parse site.BaseURL).Host }}
+          <li><a href="{{ site.Home.RelPermalink }}">{{ . }}</a></li>
+          {{- end }}
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="site-footer__bar mono">
+    <span>© {{ site.Title }}</span>
+    <span>{{ site.Params.headline }}</span>
+  </div>
+</footer>

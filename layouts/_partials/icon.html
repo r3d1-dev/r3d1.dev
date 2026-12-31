@@ -1,0 +1,7 @@
+{{- /* Inline icon from assets/icons. Params: name, class (optional). */ -}}
+{{- $class := printf "icon %s" (.class | default "") | strings.TrimSpace -}}
+{{- with resources.Get (printf "icons/%s.svg" .name) -}}
+  {{- replaceRE `^<svg ` (printf `<svg class="%s" aria-hidden="true" focusable="false" ` $class) (.Content | strings.TrimSpace) | safeHTML -}}
+{{- else -}}
+  {{- errorf "icon %q not found in assets/icons" .name -}}
+{{- end -}}

@@ -1,0 +1,282 @@
+{{ define "main" }}
+{{- $photos := .Params.photos | default dict -}}
+{{- $gallery := $photos.gallery | default slice -}}
+{{- /* Whether any gallery photo file is here. Temporary photos are absent
+       in a copy made from the repository. */ -}}
+{{- $hasPhoto := false -}}
+{{- range $gallery }}{{ with .src }}{{ if $.Resources.Get . }}{{ $hasPhoto = true }}{{ end }}{{ end }}{{ end -}}
+{{- /* The photo viewer is added when the page shows at least one photo. */ -}}
+{{- $viewer := $hasPhoto -}}
+{{- with $photos.detail }}{{ with .src }}{{ if $.Resources.Get . }}{{ $viewer = true }}{{ end }}{{ end }}{{ end -}}
+{{- $subject := printf "%s / %s" .Title .Params.revision -}}
+{{- /* The FAQ shows when it is not a draft, or in a draft preview. */ -}}
+{{- $faq := .Params.faq | default dict -}}
+{{- $showFaq := and $faq.items (or (not $faq.draft) (partial "building-drafts.html" .)) -}}
+{{- if and $faq.items (not $faq.draft) (findRE `\[CONFIRM` (jsonify $faq.items)) -}}
+  {{- errorf "%s: the FAQ still has [CONFIRM: ...] notes. Fill them in, or keep faq.draft: true." .File.Path -}}
+{{- end -}}
+{{- /* A light section that follows another light section has no top padding. */ -}}
+{{- $afterLight := or .Params.marking (not .Params.source) -}}
+{{- /* The closing Availability section shows once a marketplace has a link.
+       Until then "Where to buy" in the summary is the one place that says so. */ -}}
+{{- $listed := false -}}
+{{- range .Params.marketplaces }}{{ if partial "ext-url.html" .url }}{{ $listed = true }}{{ end }}{{ end -}}
+<nav class="breadcrumb mono" id="breadcrumb" aria-label="Breadcrumb">
+  <ol class="breadcrumb__list">
+    <li class="breadcrumb__item"><a href="{{ "/#products" | relURL }}">Products</a><span aria-hidden="true">/</span></li>
+    <li class="breadcrumb__item" aria-current="page">{{ .Title }}</li>
+  </ol>
+</nav>
+
+<section class="product-hero" id="product-hero">
+  <div class="gallery">
+    {{- partial "photo.html" (dict
+      "page" .
+      "image" (index $gallery 0)
+      "variant" "main"
+      "fig" "Fig. 01"
+      "subject" $subject
+      "sizes" "(min-width: 64rem) 55vw, 100vw"
+      "loading" "eager"
+      "link" true) -}}
+    <div class="gallery__thumbs">
+      {{- range $i := seq 1 4 }}
+      {{ partial "photo.html" (dict
+        "page" $
+        "image" (index $gallery $i)
+        "variant" "thumb"
+        "fig" (printf "Fig. %02d" (add $i 1))
+        "sizes" "(min-width: 64rem) 14vw, 25vw"
+        "link" true) }}
+      {{- end }}
+    </div>
+    {{- /* The thumbnails are too small to carry the credit themselves. */ -}}
+    {{- if and $hasPhoto $photos.credit (not (and $photos.temporary hugo.IsProduction)) }}
+    <p class="gallery__credit mono">All photos here: {{ $photos.credit }}</p>
+    {{- end }}
+  </div>
+  <div class="summary">
+    <div class="summary__title-block">
+      <h1 class="summary__title">{{ .Title }}</h1>
+      <p class="summary__lead">{{ .Params.lead }}</p>
+    </div>
+    <div class="tag-row">
+      {{- partial "tag.html" (dict "state" "label" "text" .Params.revision) -}}
+      {{- with .Params.status }}{{ partial "tag.html" (dict "state" .state "text" .text) }}{{ end -}}
+      {{- with .Params.source }}{{ with .tag }}{{ partial "tag.html" (dict "state" $.Params.source.state "text" .) }}{{ end }}{{ end -}}
+    </div>
+    <div class="summary__description">{{ .Content }}</div>
+    <div class="purchase">
+      <div class="purchase__header">
+        <h2 class="mono">Where to buy</h2>
+        <p class="purchase__price mono">
+          <span>Price{{ with and .Params.prices .Params.price_currency }} · {{ . }}{{ end }}</span>
+          {{- if not .Params.prices }}{{ partial "tag.html" (dict "state" "tbd") }}{{ end -}}
+        </p>
+      </div>
+      {{- /* One row per version. Without prices the header shows TBD instead. */ -}}
+      {{- with .Params.prices }}
+      <dl class="price-list">
+        {{- range . }}
+        <div class="price-list__row">
+          <dt class="price-list__version">
+            <span class="price-list__label">{{ .label }}</span>
+            {{- with .note }}
+            <span class="price-list__note mono">{{ . }}</span>
+            {{- end }}
+          </dt>
+          <dd class="price-list__amount">{{ .amount }}</dd>
+        </div>
+        {{- end }}
+      </dl>
+      {{- end }}
+      {{- range .Params.marketplaces }}
+      {{ partial "marketplace-link.html" . }}
+      {{- end }}
+      {{- with .Params.purchase_note }}
+      <p class="purchase__note">{{ . }}</p>
+      {{- end }}
+    </div>
+  </div>
+</section>
+
+{{ with .Params.overview -}}
+<section class="section section--flush-top stack" id="overview">
+  <div class="columns">
+    <div class="columns__left">
+      {{ partial "section-label.html" "Overview" }}
+      <h2 class="h2">{{ .title }}</h2>
+    </div>
+    <div class="columns__right features">
+      {{- range .features }}
+      <div class="feature">
+        <h3 class="h3">{{ .title }}</h3>
+        <p class="body-muted">{{ .text }}</p>
+      </div>
+      {{- end }}
+    </div>
+  </div>
+  {{ partial "photo.html" (dict
+    "page" $
+    "image" $photos.detail
+    "variant" "detail"
+    "fig" "Fig. 06"
+    "title" "No detail photo yet"
+    "subject" $subject
+    "link" true) }}
+</section>
+{{- end }}
+
+{{ with .Params.specs -}}
+<section class="section section--flush-top" id="specifications">
+  <div class="columns">
+    <div class="columns__left">
+      {{- /* The label names the section, the title is the heading. Without
+             a title the name itself is the heading, printed once. */ -}}
+      {{- with .title }}
+      {{ partial "section-label.html" "Specifications" }}
+      <h2 class="h2">{{ . }}</h2>
+      {{- else }}
+      <h2 class="h2">Specifications</h2>
+      {{- end }}
+      {{- with .intro }}
+      <p class="body-muted">{{ . }}</p>
+      {{- end }}
+    </div>
+    <dl class="columns__right spec-list">
+      {{- range .rows }}
+      <div class="spec-row">
+        <dt class="spec-row__label mono">{{ .label }}</dt>
+        <dd class="spec-row__value">
+          {{- with .value }}<span>{{ . }}</span>{{ end -}}
+          {{- with .state }}{{ partial "tag.html" (dict "state" .) }}{{ end -}}
+        </dd>
+      </div>
+      {{- end }}
+    </dl>
+  </div>
+</section>
+{{- end }}
+
+{{ with .Params.app -}}
+<section class="section section--flush-top" id="app">
+  <div class="columns">
+    <div class="columns__left">
+      {{ partial "section-label.html" "App" }}
+      <h2 class="h2">{{ .title }}</h2>
+      {{- with .body }}
+      <p class="body-muted">{{ . }}</p>
+      {{- end }}
+    </div>
+    <div class="columns__right app__right">
+      <div class="app__downloads">
+        {{- range .downloads }}
+        {{ partial "download-link.html" . }}
+        {{- end }}
+      </div>
+      {{- with .repository }}
+      <ul class="resource-list app__repo">
+        {{ partial "resource-row.html" . }}
+      </ul>
+      {{- end }}
+    </div>
+  </div>
+</section>
+{{- end }}
+
+{{ with .Params.source -}}
+<section class="section stack surface-dark" id="source">
+  <div class="columns">
+    <div class="columns__left">
+      {{ partial "section-label.html" "Open source" }}
+      <h2 class="h2">{{ .title }}</h2>
+    </div>
+    <div class="columns__right">
+      <p class="source__body">{{ .body }}</p>
+    </div>
+  </div>
+  <ol class="resource-list">
+    {{- range $i, $r := .resources }}
+    {{ partial "resource-row.html" (merge $r (dict "index" (printf "%02d" (add $i 1)))) }}
+    {{- end }}
+  </ol>
+</section>
+{{- end }}
+
+{{ with .Params.marking -}}
+<section class="section" id="revision">
+  <div class="columns">
+    <div class="columns__left">
+      {{ partial "section-label.html" "Revision" }}
+      <h2 class="h2">{{ .title }}</h2>
+      <p class="body-muted">{{ .body }}</p>
+    </div>
+    <div class="columns__right">
+      {{- with $.Resources.Get (.artwork | default "") }}
+      <figure class="marking-figure">
+        <div class="marking-figure__stage">
+          {{- replaceRE `^<svg [^>]*?(viewBox="[^"]*")[^>]*>` (printf `<svg class="pcb-marking" xmlns="http://www.w3.org/2000/svg" $1 role="img" aria-label="%s">` (printf "PCB marking: %s logo, %s, %s, %s" site.Title ($.Title | upper) $.Params.revision site.BaseURL | htmlEscape)) (.Content | strings.TrimSpace) | safeHTML -}}
+        </div>
+        <figcaption class="marking-figure__caption mono">
+          <span>{{ $.Params.marking.caption }}</span>
+          <span>{{ $.Params.marking.caption_note }}</span>
+        </figcaption>
+      </figure>
+      {{- end }}
+      <dl class="revision-table">
+        {{- range .revisions }}
+        <div class="revision-entry">
+          <dt class="revision-entry__label mono">{{ .label }}</dt>
+          <dd class="revision-entry__value">{{ .value }}</dd>
+          {{- with .state }}
+          <dd class="revision-entry__tag">{{ partial "tag.html" (dict "state" .) }}</dd>
+          {{- end }}
+        </div>
+        {{- end }}
+      </dl>
+    </div>
+  </div>
+</section>
+{{- end }}
+
+{{ if $showFaq -}}
+<section class="section{{ if $afterLight }} section--flush-top{{ end }}" id="faq">
+  <div class="columns">
+    <div class="columns__left">
+      {{ partial "section-label.html" "FAQ" }}
+      <h2 class="h2">{{ $faq.title }}</h2>
+      {{- if $faq.draft }}
+      {{ partial "draft-tag.html" . }}
+      {{- end }}
+    </div>
+    <dl class="columns__right faq-list">
+      {{- range $faq.items }}
+      <div class="faq-item">
+        <dt class="faq-item__q h3">{{ .q }}</dt>
+        <dd class="faq-item__a body-muted">{{ .a | markdownify }}</dd>
+      </div>
+      {{- end }}
+    </dl>
+  </div>
+</section>
+{{- end }}
+
+{{ if $listed }}{{ with .Params.availability -}}
+<section class="section{{ if or $showFaq $afterLight }} section--flush-top{{ end }}" id="availability">
+  <div class="availability__panel">
+    <div class="availability__text">
+      {{ partial "section-label.html" "Availability" }}
+      <h2 class="h2">{{ .title }}</h2>
+      <p class="availability__body body-muted">{{ .body }}</p>
+    </div>
+    <div class="market-list">
+      {{- range $.Params.marketplaces }}
+      {{ partial "marketplace-link.html" . }}
+      {{- end }}
+    </div>
+  </div>
+</section>
+{{- end }}{{ end }}
+
+{{ if $viewer }}{{ partial "lightbox.html" (dict "label" (printf "Photos of %s" .Title)) }}{{ end }}
+{{ end }}

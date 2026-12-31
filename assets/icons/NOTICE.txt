@@ -1,0 +1,7 @@
+The icons in this folder are from Lucide (https://lucide.dev), the icon set
+named by the icon nodes in misc/design/r3d1-website.pen. Lucide is distributed
+under the ISC License; its terms are at https://lucide.dev/license.
+
+The outlines were written out by icon name rather than copied from the
+published package. To replace them with the package files, copy the matching
+SVGs from the "lucide-static" package over these, together with its LICENSE.

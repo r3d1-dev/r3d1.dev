@@ -1,0 +1,25 @@
+{{- /* Documentation index. Lists the guides from front matter; all of them
+       are planned until real guide pages exist. */ -}}
+{{ define "main" }}
+<section class="section text-page stack" id="docs">
+  <div class="columns">
+    <div class="columns__left">
+      {{ partial "section-label.html" .Title }}
+      <h1 class="h2">{{ .Params.heading | default .Title }}</h1>
+      {{- if .Draft }}
+      {{ partial "draft-tag.html" . }}
+      {{- end }}
+    </div>
+    <div class="columns__right">
+      {{- with .Params.lead }}
+      <p class="source__body">{{ . }}</p>
+      {{- end }}
+    </div>
+  </div>
+  <ol class="resource-list">
+    {{- range $i, $g := .Params.guides }}
+    {{ partial "resource-row.html" (dict "title" $g.title "desc" $g.desc "state" "planned" "index" (printf "%02d" (add $i 1))) }}
+    {{- end }}
+  </ol>
+</section>
+{{ end }}

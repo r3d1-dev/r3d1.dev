@@ -1,0 +1,22 @@
+{{- /* Photo viewer: a full-screen dialog that shows the page's linked photos
+       one at a time, with previous and next. The script in
+       assets/js/lightbox.js fills and opens it. Without the script each
+       photo link opens the image file.
+       Params: label   what the photos show, read out as the dialog's name */ -}}
+<dialog class="lightbox surface-dark" id="lightbox" aria-label="{{ .label }}">
+  <div class="lightbox__bar">
+    <p class="lightbox__count mono" aria-hidden="true">Photo <span data-lightbox-index>01</span> / <span data-lightbox-total>01</span></p>
+    <p class="visually-hidden" aria-live="polite" data-lightbox-status></p>
+    <button class="lightbox__close mono" type="button" data-lightbox-close>Close{{ partial "icon.html" (dict "name" "x") }}</button>
+  </div>
+  <button class="lightbox__nav lightbox__nav--prev" type="button" data-lightbox-prev>
+    {{- partial "icon.html" (dict "name" "arrow-left") -}}
+    <span class="visually-hidden">Previous photo</span>
+  </button>
+  <div class="lightbox__stage" data-lightbox-stage></div>
+  <button class="lightbox__nav lightbox__nav--next" type="button" data-lightbox-next>
+    {{- partial "icon.html" (dict "name" "arrow-right") -}}
+    <span class="visually-hidden">Next photo</span>
+  </button>
+  <p class="lightbox__caption mono" data-lightbox-caption hidden></p>
+</dialog>

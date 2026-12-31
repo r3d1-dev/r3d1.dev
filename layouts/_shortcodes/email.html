@@ -1,0 +1,8 @@
+{{- /* The contact address, as a mail link. It is set once, as
+       params.contact.email in hugo.toml. In Markdown, call the shortcode
+       named "email"; README.md shows the exact form. */ -}}
+{{- with site.Params.contact.email -}}
+<a href="mailto:{{ . }}">{{ . }}</a>
+{{- else -}}
+{{- errorf "the email shortcode needs params.contact.email in hugo.toml (%s)" .Position -}}
+{{- end -}}

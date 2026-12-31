@@ -1,0 +1,8 @@
+{{- /* Returns an external link if it is a full https URL, otherwise "".
+       An empty value means "planned": the caller shows no link. */ -}}
+{{- $url := . | default "" | strings.TrimSpace -}}
+{{- if and $url (not (findRE `^https://\S+$` $url 1)) -}}
+  {{- errorf "external link %q must be a full https:// URL (or empty while planned)" $url -}}
+  {{- $url = "" -}}
+{{- end -}}
+{{- return $url -}}

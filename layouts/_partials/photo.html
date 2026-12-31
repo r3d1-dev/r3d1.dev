@@ -1,0 +1,84 @@
+{{- /* A photograph, or a clearly marked placeholder while none exists.
+       Params: page     the page whose folder holds the image
+               image    dict with src (file in the page folder) and alt;
+                        optional credit and temporary, which default to
+                        the page's photos.credit and photos.temporary
+               variant  hero | card | main | thumb | detail
+               fig, title, note, subject   placeholder labels (the ratio label
+                                           is set in CSS, next to the ratios)
+               sizes, loading                                   image options
+               link     true opens the photo in the photo viewer */ -}}
+{{- $variant := .variant | default "main" -}}
+{{- $img := false -}}
+{{- $alt := "" -}}
+{{- $defaults := .page.Params.photos | default dict -}}
+{{- $credit := "" -}}
+{{- $temporary := false -}}
+{{- $src := "" -}}
+{{- with .image -}}
+  {{- $alt = .alt | default "" -}}
+  {{- $credit = .credit | default $defaults.credit | default "" -}}
+  {{- if isset . "temporary" }}{{ $temporary = .temporary }}{{ else }}{{ $temporary = $defaults.temporary | default false }}{{ end -}}
+  {{- with .src -}}
+    {{- $src = . -}}
+    {{- $img = $.page.Resources.Get . -}}
+    {{- /* A missing photo is an error, unless it is a temporary one: those
+           are kept out of the repository, so a copy of the site made from
+           the repository does not have them. */ -}}
+    {{- if and (not $img) (not $temporary) }}{{ errorf "photo %q not found next to %s" . $.page.File.Path }}{{ end -}}
+  {{- end -}}
+{{- end -}}
+{{- /* A temporary photo is someone else's picture standing in for ours. It
+       shows in the local preview only, always with its credit. Its file name
+       starts with "temporary-", which keeps it out of the repository; where
+       the file is absent the placeholder shows. A production build stops
+       with an error and falls back to the placeholder. */ -}}
+{{- if and $src $temporary -}}
+  {{- if not (strings.HasPrefix (path.Base $src) "temporary-") }}{{ errorf "temporary photo %q on %s needs a file name that starts with \"temporary-\", which keeps it out of the repository" $src .page.File.Path }}{{ end -}}
+  {{- if and $img (not $credit) }}{{ errorf "temporary photo %q on %s needs a credit" $src .page.File.Path }}{{ end -}}
+  {{- if hugo.IsProduction -}}
+    {{- errorf "temporary photo %q cannot go into a production build. Replace it with your own photo and remove \"temporary\" in %s. To preview it locally, use \"hugo server\"." $src .page.File.Path -}}
+    {{- $img = false -}}
+  {{- end -}}
+{{- end -}}
+{{- if $img -}}
+  {{- if not $alt }}{{ warnf "photo %q on %s has no alt text" $img.Name .page.File.Path }}{{ end -}}
+  {{- $vector := eq $img.MediaType.SubType "svg" -}}
+  {{- $large := $img -}}
+  {{- $small := $img -}}
+  {{- if not $vector }}{{ $large = $img.Fit "1600x1600" }}{{ $small = $img.Fit "800x800" }}{{ end -}}
+  <figure class="photo photo--{{ $variant }}{{ if $temporary }} photo--temporary{{ end }}">
+    {{- /* With "link" the photo opens in the photo viewer (lightbox.html),
+           which shows the large file with the credit under it. Without the
+           script the link opens that file. */ -}}
+    {{- if .link }}<a class="photo__link" href="{{ $large.RelPermalink }}" data-lightbox{{ if not $vector }} data-width="{{ $large.Width }}" data-height="{{ $large.Height }}"{{ end }}{{ with $credit }} data-caption="{{ . }}"{{ end }}>{{ end -}}
+    {{- if $vector -}}
+      <img class="photo__img" src="{{ $img.RelPermalink }}" alt="{{ $alt }}" loading="{{ .loading | default "lazy" }}">
+    {{- else -}}
+      <img class="photo__img" src="{{ $large.RelPermalink }}" srcset="{{ $small.RelPermalink }} {{ $small.Width }}w, {{ $large.RelPermalink }} {{ $large.Width }}w" sizes="{{ .sizes | default "100vw" }}" width="{{ $large.Width }}" height="{{ $large.Height }}" alt="{{ $alt }}" loading="{{ .loading | default "lazy" }}" decoding="async">
+    {{- end -}}
+    {{- if .link }}</a>{{ end -}}
+    {{- if and $credit (ne $variant "thumb") }}<figcaption class="photo__credit mono">{{ $credit }}</figcaption>{{ end -}}
+  </figure>
+{{- else if eq $variant "thumb" -}}
+  <div class="photo photo--thumb photo--placeholder">
+    {{- partial "icon.html" (dict "name" "camera") -}}
+    <span class="mono">{{ .fig }}<span class="visually-hidden">: no photo yet</span></span>
+  </div>
+{{- else -}}
+  <div class="photo photo--{{ $variant }} photo--placeholder">
+    <div class="photo__row mono">
+      <span>{{ .fig }}</span>
+      <span class="photo__ratio" aria-hidden="true"></span>
+    </div>
+    <div class="photo__center">
+      {{- partial "icon.html" (dict "name" "camera") -}}
+      <p class="photo__title">{{ .title | default "No photo yet" }}</p>
+      <p class="photo__note mono">{{ .note | default "Photograph to be added" }}</p>
+    </div>
+    <div class="photo__row mono">
+      <span>{{ .subject }}</span>
+      <span>Pending</span>
+    </div>
+  </div>
+{{- end -}}

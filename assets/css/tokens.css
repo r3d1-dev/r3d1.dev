@@ -1,0 +1,74 @@
+/* Design tokens. Names match the variables in design/r3d1-website.pen.
+   The design defines two widths, 390px and 1440px. Tokens that differ between
+   them interpolate linearly in between and hold their end values outside. */
+
+:root {
+  /* Palette */
+  --off-white: #F5F5F2;
+  --graphite: #171717;
+  --signal-red: #D92525;
+  --neutral-grey: #B5B5B5;
+
+  /* Semantic colours, light surface */
+  --bg: var(--off-white);
+  --panel: #EBEBE7;
+  --ink: var(--graphite);
+  --ink-muted: #5E5E5E;
+  --line: #D6D6D1;
+  --red: var(--signal-red);
+  --on-red: #FFFFFF;
+
+  /* Type families */
+  --font-sans: "Space Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  /* Shape */
+  --radius: 0;
+  --border: 1px;
+
+  /* 0 at a 390px viewport, 1px per unit at 1440px */
+  --fluid: calc((100vw - 390px) / 1050);
+
+  /* Layout */
+  --page-margin: clamp(20px, calc(20px + 44 * var(--fluid)), 64px);
+  --section-pad: clamp(64px, calc(64px + 56 * var(--fluid)), 120px);
+
+  /* The layout is at most Full HD wide and centred on wider screens.
+     --gutter is the side padding of every full-width block: the page margin,
+     plus half of whatever the screen has beyond --container-max. Backgrounds
+     and rules still run edge to edge. */
+  --container-max: 1920px;
+  --gutter: max(var(--page-margin), calc((100% - var(--container-max)) / 2 + var(--page-margin)));
+
+  /* Type sizes */
+  --text-display: clamp(2.75rem, calc(2.75rem + 52 * var(--fluid)), 6rem);
+  --text-h1: clamp(2.5rem, calc(2.5rem + 24 * var(--fluid)), 4rem);
+  --text-h2: clamp(1.75rem, calc(1.75rem + 12 * var(--fluid)), 2.5rem);
+  --text-h3: clamp(1.25rem, calc(1.25rem + 4 * var(--fluid)), 1.5rem);
+  --text-lead: clamp(1.0625rem, calc(1.0625rem + 3 * var(--fluid)), 1.25rem);
+  --text-body: 1rem;
+  --text-small: 0.875rem;
+  --text-label: 0.75rem;
+
+  /* Spacing scale */
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-48: 48px;
+  --space-64: 64px;
+  --space-96: 96px;
+}
+
+/* Dark surface: the footer, the philosophy section, the open-source section. */
+.surface-dark {
+  --bg: var(--graphite);
+  --panel: #222222;
+  --ink: var(--off-white);
+  --ink-muted: var(--neutral-grey);
+  --line: #3D3D3D;
+  background-color: var(--bg);
+  color: var(--ink);
+}

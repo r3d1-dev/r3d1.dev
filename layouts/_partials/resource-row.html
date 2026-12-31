@@ -1,0 +1,33 @@
+{{- /* One row in a list of sources and documents.
+       Params: title, desc (optional), state (published | planned | pending | tbd), url, index (optional),
+       list (optional): bullet points between the title and the description,
+       each with a name and an optional note.
+       It links out only when the state is "published" and a url is set. A row
+       that links out shows the arrow and no tag: the link says it is
+       published. Every other row shows its tag. */ -}}
+{{- $url := partial "ext-url.html" .url -}}
+{{- $state := .state | default "planned" -}}
+{{- if and (eq $state "published") (not $url) -}}
+  {{- warnf "resource %q is marked published but has no url; showing it as planned" .title -}}
+  {{- $state = "planned" -}}
+{{- end -}}
+{{- $live := and $url (eq $state "published") -}}
+<li>
+  {{ if $live }}<a class="resource" href="{{ $url }}" rel="noopener external">{{ else }}<div class="resource">{{ end }}
+    {{- with .index }}<span class="resource__index mono" aria-hidden="true">{{ . }}</span>{{ end -}}
+    <div class="resource__body">
+      <h3 class="resource__title h3">{{ .title }}</h3>
+      {{- with .list }}
+      <ul class="resource__list">
+        {{- range . }}
+        <li><span class="resource__item-name">{{ .name }}</span>{{ with .note }} {{ . }}{{ end }}</li>
+        {{- end }}
+      </ul>
+      {{- end }}
+      {{- with .desc }}
+      <p class="resource__desc">{{ . }}</p>
+      {{- end }}
+    </div>
+    {{- if $live }}{{ partial "icon.html" (dict "name" "arrow-up-right") }}{{ else }}{{ partial "tag.html" (dict "state" $state) }}{{ end -}}
+  {{ if $live }}</a>{{ else }}</div>{{ end }}
+</li>
