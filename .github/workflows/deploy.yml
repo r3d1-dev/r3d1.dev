@@ -1,0 +1,63 @@
+# Builds the site with Hugo and publishes it to GitHub Pages.
+#
+# Runs on every push to main, and by hand from the repository's Actions tab.
+# The site's address comes from baseURL in hugo.toml, not from this file.
+# The repository's Pages source has to be "GitHub Actions" (Settings, Pages).
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# What the workflow may do: read the repository and publish to Pages.
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One deployment at a time. A run that has started is left to finish.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      # The Hugo release the site is built with (standard edition). Keep it
+      # in step with the version named in README.md.
+      HUGO_VERSION: 0.173.2
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+
+      - name: Install Hugo
+        run: |
+          curl -sSfL -o "${RUNNER_TEMP}/hugo.tar.gz" \
+            "https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/hugo_${HUGO_VERSION}_linux-amd64.tar.gz"
+          mkdir -p "${HOME}/.local/hugo"
+          tar -C "${HOME}/.local/hugo" -xzf "${RUNNER_TEMP}/hugo.tar.gz"
+          echo "${HOME}/.local/hugo" >> "${GITHUB_PATH}"
+
+      # A build error stops here, and the published site stays as it was.
+      - name: Build the site
+        run: |
+          hugo version
+          hugo --gc --minify
+
+      - name: Upload the site
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: public
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
