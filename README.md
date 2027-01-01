@@ -22,6 +22,21 @@ hugo --gc --minify
 The first serves a preview at `http://localhost:1313`. The second writes the
 site to `public/`.
 
+## Deploy
+
+A push to `main` builds the site and publishes it to GitHub Pages. The
+workflow is `.github/workflows/deploy.yml`; it can also be run by hand from
+the repository's Actions tab.
+
+- **Hugo version:** `HUGO_VERSION` in the workflow. Change it together with
+  the version named above.
+- **Address:** the build takes `baseURL` from `hugo.toml`. The custom domain
+  is set in the repository's Pages settings, so the site needs no `CNAME`
+  file.
+- **A failed build publishes nothing.** A build error, such as a link that
+  does not start with `https://`, stops the run, and the published site
+  stays as it was.
+
 ## Settings
 
 Site-wide settings are in `hugo.toml`.
@@ -74,6 +89,7 @@ from a sub-folder (`example.org/site/`) is not supported.
 | `assets/icons/` | Lucide icons (ISC), see `NOTICE.txt` |
 | `static/fonts/` | Self-hosted Space Grotesk and JetBrains Mono (OFL-1.1) |
 | `static/favicon.svg`, `favicon.ico`, `apple-touch-icon.png` | The site icon. The SVG is the source; render the other two again if it changes |
+| `.github/workflows/deploy.yml` | The build and deployment to GitHub Pages. See "Deploy" |
 
 `/products/` only redirects to the catalog on the homepage.
 
@@ -111,9 +127,12 @@ the first is the main photo and the one on the homepage card) and `detail`
 (the wide photo under the overview). A slot without a file shows a "No photo
 yet" placeholder.
 
-- **Sizes:** Hugo publishes each photo at most 1600 and 800 pixels on its
-  long side, never the file itself. `[imaging]` in `hugo.toml` sets how
-  those copies are saved.
+- **Sizes:** Hugo publishes each photo at most 1600, 1200 and 800 pixels on
+  its long side, never the file itself, and the browser downloads the one
+  that fits the screen.
+- **Formats:** each size is published as WebP and as JPEG. Browsers take the
+  WebP, which is a little over half the size; the JPEG is for the few that
+  cannot read WebP. `[imaging]` in `hugo.toml` sets the quality of both.
 - **Cropping:** each slot crops a photo to its own shape, around the photo's
   middle. The hero is about 2:1 on a wide screen and 7:6 on a phone, the
   main photo 5:4 and 1:1, the wide photo 5:2 and 4:3. Keep the subject in
@@ -140,7 +159,7 @@ steps through the page's photos.
 - **Next and previous:** the arrow buttons, the arrow keys or a sideways
   swipe.
 - **Close:** the Close button, the Esc key or a click beside the photo.
-- **Without JavaScript** each photo is a plain link to its 1600-pixel file.
+- **Without JavaScript** each photo is a plain link to its 1600-pixel JPEG.
 
 Its parts are `layouts/_partials/lightbox.html`, `assets/js/lightbox.js` and
 the "Photo viewer" block in `assets/css/components.css`. To give another

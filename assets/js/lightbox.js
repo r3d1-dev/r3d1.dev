@@ -23,6 +23,22 @@
   var current = 0;
   var opener = null;
 
+  // A photo link points to a JPEG and names a WebP copy beside it. The viewer
+  // shows the WebP once the browser has taken a WebP file for a photo on the
+  // page, which shows that it reads them.
+  var webp = false;
+
+  function readsWebp() {
+    return links.some(function (link) {
+      var small = link.querySelector('img');
+      return !!small && /\.webp$/.test(small.currentSrc || '');
+    });
+  }
+
+  function file(link) {
+    return (webp && link.dataset.webp) || link.href;
+  }
+
   function pad(n) {
     return (n < 10 ? '0' : '') + n;
   }
@@ -42,7 +58,7 @@
       img.removeAttribute('height');
     }
     img.alt = alt;
-    img.src = link.href;
+    img.src = file(link);
 
     caption.textContent = link.dataset.caption || '';
     caption.hidden = !link.dataset.caption;
@@ -55,13 +71,14 @@
 
     // Fetch the neighbours ahead of the next press.
     if (links.length > 1) {
-      new Image().src = links[(current + 1) % links.length].href;
-      new Image().src = links[(current - 1 + links.length) % links.length].href;
+      new Image().src = file(links[(current + 1) % links.length]);
+      new Image().src = file(links[(current - 1 + links.length) % links.length]);
     }
   }
 
   function open(i, from) {
     opener = from;
+    webp = readsWebp();
     totalEl.textContent = pad(links.length);
     prev.hidden = next.hidden = links.length < 2;
     show(i);

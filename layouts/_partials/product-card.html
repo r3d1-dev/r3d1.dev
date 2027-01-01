@@ -1,4 +1,7 @@
-{{- /* Catalog card for one product page. Context: the product page. */ -}}
+{{- /* Catalog card for one product page. Context: the product page.
+       "sizes" follows the card's layout in components.css: the photo takes
+       about 55% of the screen width beside the details, and stops growing
+       at 1082px once the page reaches its full width. */ -}}
 {{- $listed := slice -}}
 {{- range .Params.marketplaces }}{{ if partial "ext-url.html" .url }}{{ $listed = $listed | append .name }}{{ end }}{{ end -}}
 <article class="product-card">
@@ -9,7 +12,7 @@
       "variant" "card"
       "fig" "Fig. 01"
       "subject" (printf "%s / %s" .Title .Params.revision)
-      "sizes" "(min-width: 64rem) 60vw, 100vw") -}}
+      "sizes" "(min-width: 120rem) 1082px, (min-width: 64rem) 55vw, 100vw") -}}
   </div>
   <div class="product-card__details">
     <div class="tag-row">

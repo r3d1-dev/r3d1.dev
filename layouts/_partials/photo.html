@@ -7,7 +7,12 @@
                variant  hero | card | main | thumb | detail
                fig, title, note, subject   placeholder labels (the ratio label
                                            is set in CSS, next to the ratios)
-               sizes, loading                                   image options
+               sizes, loading                                   image options.
+                        sizes is how wide the photo is shown, which the
+                        browser uses to pick one of the files made below.
+                        loading "eager" is for the first photo on a page:
+                        the browser is also told to fetch it ahead of the
+                        other pictures
                link     true opens the photo in the photo viewer */ -}}
 {{- $variant := .variant | default "main" -}}
 {{- $img := false -}}
@@ -17,6 +22,7 @@
 {{- $label := "" -}}
 {{- $temporary := false -}}
 {{- $src := "" -}}
+{{- $first := eq .loading "eager" -}}
 {{- with .image -}}
   {{- $alt = .alt | default "" -}}
   {{- $credit = .credit | default $defaults.credit | default "" -}}
@@ -50,18 +56,43 @@
   {{- if not $alt }}{{ warnf "photo %q on %s has no alt text" $img.Name .page.File.Path }}{{ end -}}
   {{- $vector := eq $img.MediaType.SubType "svg" -}}
   {{- $large := $img -}}
-  {{- $small := $img -}}
-  {{- if not $vector }}{{ $large = $img.Fit "1600x1600" }}{{ $small = $img.Fit "800x800" }}{{ end -}}
+  {{- /* The photo is made in three sizes for the browser to choose from,
+         each as a WebP file and as a JPEG for browsers that cannot read
+         WebP. A photo is never enlarged, so a size it cannot fill is left
+         out. */ -}}
+  {{- $largeWebp := $img -}}
+  {{- $srcset := slice -}}
+  {{- $srcsetWebp := slice -}}
+  {{- if not $vector -}}
+    {{- $large = $img.Fit "1600x1600" -}}
+    {{- $largeWebp = $img.Fit "1600x1600 webp" -}}
+    {{- $widest := 0 -}}
+    {{- range slice 800 1200 1600 -}}
+      {{- $size := $img.Fit (printf "%dx%d" . .) -}}
+      {{- if gt $size.Width $widest -}}
+        {{- $sizeWebp := $img.Fit (printf "%dx%d webp" . .) -}}
+        {{- $srcset = $srcset | append (printf "%s %dw" $size.RelPermalink $size.Width) -}}
+        {{- $srcsetWebp = $srcsetWebp | append (printf "%s %dw" $sizeWebp.RelPermalink $sizeWebp.Width) -}}
+        {{- $widest = $size.Width -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $sizes := .sizes | default "100vw" -}}
   <figure class="photo photo--{{ $variant }}{{ if $temporary }} photo--temporary{{ end }}">
     {{- /* With "link" the photo opens in the photo viewer (lightbox.html),
            which shows the large file with its label beside the photo count
-           and the credit under it. Without the script the link opens that
-           file. */ -}}
-    {{- if .link }}<a class="photo__link" href="{{ $large.RelPermalink }}" data-lightbox{{ if not $vector }} data-width="{{ $large.Width }}" data-height="{{ $large.Height }}"{{ end }}{{ with $label }} data-label="{{ . }}"{{ end }}{{ with $credit }} data-caption="{{ . }}"{{ end }}>{{ end -}}
+           and the credit under it. The link points to the JPEG and also
+           names the WebP, which the viewer shows where the browser reads
+           WebP. Without the script the link opens the JPEG. */ -}}
+    {{- if .link }}<a class="photo__link" href="{{ $large.RelPermalink }}" data-lightbox{{ if not $vector }} data-webp="{{ $largeWebp.RelPermalink }}" data-width="{{ $large.Width }}" data-height="{{ $large.Height }}"{{ end }}{{ with $label }} data-label="{{ . }}"{{ end }}{{ with $credit }} data-caption="{{ . }}"{{ end }}>{{ end -}}
     {{- if $vector -}}
-      <img class="photo__img" src="{{ $img.RelPermalink }}" alt="{{ $alt }}" loading="{{ .loading | default "lazy" }}">
+      <img class="photo__img" src="{{ $img.RelPermalink }}" alt="{{ $alt }}" loading="{{ .loading | default "lazy" }}"{{ if $first }} fetchpriority="high"{{ end }}>
     {{- else -}}
-      <img class="photo__img" src="{{ $large.RelPermalink }}" srcset="{{ $small.RelPermalink }} {{ $small.Width }}w, {{ $large.RelPermalink }} {{ $large.Width }}w" sizes="{{ .sizes | default "100vw" }}" width="{{ $large.Width }}" height="{{ $large.Height }}" alt="{{ $alt }}" loading="{{ .loading | default "lazy" }}" decoding="async">
+      <picture>
+        {{- /* The browser takes the first kind of file it can read. */ -}}
+        <source type="image/webp" srcset="{{ delimit $srcsetWebp ", " }}" sizes="{{ $sizes }}">
+        <img class="photo__img" src="{{ $large.RelPermalink }}" srcset="{{ delimit $srcset ", " }}" sizes="{{ $sizes }}" width="{{ $large.Width }}" height="{{ $large.Height }}" alt="{{ $alt }}" loading="{{ .loading | default "lazy" }}"{{ if $first }} fetchpriority="high"{{ end }} decoding="async">
+      </picture>
     {{- end -}}
     {{- if .link }}</a>{{ end -}}
     {{- /* What is printed on the photo: the label in its top corner and the

@@ -69,10 +69,14 @@ disableHugoGeneratorInject = true
 
 # Photos: how Hugo saves the resized copies it makes. 85 keeps the edges of
 # the lit LEDs clean (Hugo's own default is 75), and Lanczos is the sharpest
-# resizing method.
+# resizing method. Each copy is saved as WebP and as JPEG. At the same
+# quality number the WebP looks like the JPEG and is a little over half its
+# size.
 [imaging]
   resampleFilter = 'Lanczos'
   [imaging.jpeg]
+    quality = 85
+  [imaging.webp]
     quality = 85
 
 # Google Analytics. "id" is the property's Measurement ID (G-...). While it
