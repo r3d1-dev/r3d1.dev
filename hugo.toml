@@ -58,7 +58,7 @@ disableHugoGeneratorInject = true
   # Documentation page (content/docs/_index.md) is a draft. Empty means no
   # link. Once that page is published again the footer links to it instead.
   [params.docs]
-    url = 'https://github.com/r3d1-dev/rgb-shades'   # TODO: the documentation folder (see misc/TODO.md)
+    url = 'https://github.com/r3d1-dev/rgb-shades'   # TODO: the documentation folder
 
   # "Notify me" form on product pages that have no marketplace listing yet.
   # "url" is the address of the Google Apps Script web app that saves each

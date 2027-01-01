@@ -1,6 +1,6 @@
-/* Design tokens. Names match the variables in design/r3d1-website.pen.
-   The design defines two widths, 390px and 1440px. Tokens that differ between
-   them interpolate linearly in between and hold their end values outside. */
+/* Design tokens. The design defines two widths, 390px and 1440px. Tokens
+   that differ between them interpolate linearly in between and hold their
+   end values outside. */
 
 :root {
   /* Palette */

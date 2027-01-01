@@ -10,7 +10,7 @@ description: >-
 # here too. The text about the "Notify me" form switches by itself: the parts
 # inside "notify-form-text" show only while params.notify.url in hugo.toml is
 # set, and the part marked "off" only while it is empty. Still to add before
-# the site goes live: what the hosting company logs (see misc/TODO.md).
+# the site goes live: what the hosting company logs.
 
 heading: Privacy.
 ---

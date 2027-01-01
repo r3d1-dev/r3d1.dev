@@ -122,14 +122,13 @@ app:
     title: App on GitHub
     desc: Source code of the companion app, under the MIT License.
     state: published
-    url: "https://github.com/r3d1-dev/rgb-shades"   # TODO: the app's folder in the repository (see misc/TODO.md)
+    url: "https://github.com/r3d1-dev/rgb-shades"   # TODO: the app's folder in the repository
 
 # A resource links out only when its state is "published" and it has a url.
 #
 # The section is written as published. Everything is in one repository (a
 # mono repo). Rows marked TODO point at its front page for now; each can link
-# straight to its folder or file once the repository has them. The list is in
-# misc/TODO.md.
+# straight to its folder or file once the repository has them.
 source:
   state: published
   tag: Open source

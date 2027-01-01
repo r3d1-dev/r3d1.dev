@@ -1,8 +1,7 @@
 # This repository is the website. Hugo reads content/, layouts/, assets/ and
 # static/ here, with hugo.toml as its settings.
 
-# Working files that are not part of the site: the briefs, the design files,
-# the logo sources and notes. They stay on this computer.
+# Working files that are not part of the site.
 /misc/
 
 # Editor and assistant settings.
