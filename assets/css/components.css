@@ -279,12 +279,57 @@ button.btn {
   --icon-size: 18px;
 }
 
-/* A photo that is not ours, standing in until ours exists. The credit sits
-   on the picture so it cannot be separated from it. */
+/* What is printed on a photo: a label in the top corner, such as
+   "Prototype", and a credit along the bottom edge. Both sit on the picture
+   so they cannot be separated from it. A click on either reaches the photo's
+   link under them. */
 
-.photo__credit {
+.photo__caption {
   position: absolute;
-  inset: auto 0 0 0;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+/* The border matches the fill; it is there to outline the label in
+   forced-colours mode, which drops the fill. */
+.photo__label {
+  padding: 4px 7px;
+  border: 1px solid var(--graphite);
+  background-color: var(--graphite);
+  color: var(--off-white);
+  white-space: nowrap;
+}
+
+/* A thumbnail is narrow: on a phone its label is a strip along the top, in
+   type that shrinks with the thumbnail. */
+.photo--thumb {
+  container-type: inline-size;
+}
+
+.photo--thumb .photo__label {
+  align-self: stretch;
+  padding: 1px 0;
+  font-size: 0.625rem;
+  font-size: min(0.625rem, 16cqi);
+  letter-spacing: 0.02em;
+  text-align: center;
+}
+
+@media (min-width: 40rem) {
+  .photo--thumb .photo__label {
+    align-self: flex-start;
+    padding: 2px 5px;
+  }
+}
+
+/* A photo that is not ours, standing in until ours exists, carries a credit. */
+.photo__credit {
+  align-self: stretch;
+  margin-top: auto;
   padding: 8px 12px;
   background-color: var(--graphite);
   color: var(--off-white);
@@ -311,11 +356,6 @@ button.btn {
   .photo__link:focus-visible {
     outline: none;
   }
-}
-
-/* A click on the credit bar reaches the link under it. */
-.photo__link ~ .photo__credit {
-  pointer-events: none;
 }
 
 /* The page behind the open viewer does not scroll. */
@@ -360,8 +400,21 @@ button.btn {
   border-bottom: 1px solid var(--line);
 }
 
+/* The photo count, and the label of the photo on show beside it. */
+.lightbox__info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  min-width: 0;
+}
+
 .lightbox__count {
   color: var(--ink-muted);
+}
+
+.lightbox__label[hidden] {
+  display: none;
 }
 
 .lightbox__close {

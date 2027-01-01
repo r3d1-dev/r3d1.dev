@@ -8,6 +8,7 @@
 
   var stage = dialog.querySelector('[data-lightbox-stage]');
   var caption = dialog.querySelector('[data-lightbox-caption]');
+  var label = dialog.querySelector('[data-lightbox-label]');
   var indexEl = dialog.querySelector('[data-lightbox-index]');
   var totalEl = dialog.querySelector('[data-lightbox-total]');
   var status = dialog.querySelector('[data-lightbox-status]');
@@ -45,8 +46,12 @@
 
     caption.textContent = link.dataset.caption || '';
     caption.hidden = !link.dataset.caption;
+    // The word printed on the photo, such as "Prototype".
+    var name = link.dataset.label || '';
+    label.textContent = name;
+    label.hidden = !name;
     indexEl.textContent = pad(current + 1);
-    status.textContent = 'Photo ' + (current + 1) + ' of ' + links.length + (alt ? ': ' + alt : '');
+    status.textContent = 'Photo ' + (current + 1) + ' of ' + links.length + (name ? ', ' + name : '') + (alt ? ': ' + alt : '');
 
     // Fetch the neighbours ahead of the next press.
     if (links.length > 1) {

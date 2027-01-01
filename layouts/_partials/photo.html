@@ -1,8 +1,9 @@
 {{- /* A photograph, or a clearly marked placeholder while none exists.
        Params: page     the page whose folder holds the image
                image    dict with src (file in the page folder) and alt;
-                        optional credit and temporary, which default to
-                        the page's photos.credit and photos.temporary
+                        optional label, credit and temporary, which default
+                        to the page's photos.label, photos.credit and
+                        photos.temporary
                variant  hero | card | main | thumb | detail
                fig, title, note, subject   placeholder labels (the ratio label
                                            is set in CSS, next to the ratios)
@@ -13,11 +14,15 @@
 {{- $alt := "" -}}
 {{- $defaults := .page.Params.photos | default dict -}}
 {{- $credit := "" -}}
+{{- $label := "" -}}
 {{- $temporary := false -}}
 {{- $src := "" -}}
 {{- with .image -}}
   {{- $alt = .alt | default "" -}}
   {{- $credit = .credit | default $defaults.credit | default "" -}}
+  {{- /* A word printed on the photo, such as "Prototype". A photo's own
+         label wins over the page's, an empty one included. */ -}}
+  {{- if isset . "label" }}{{ $label = .label | default "" }}{{ else }}{{ $label = $defaults.label | default "" }}{{ end -}}
   {{- if isset . "temporary" }}{{ $temporary = .temporary }}{{ else }}{{ $temporary = $defaults.temporary | default false }}{{ end -}}
   {{- with .src -}}
     {{- $src = . -}}
@@ -49,16 +54,26 @@
   {{- if not $vector }}{{ $large = $img.Fit "1600x1600" }}{{ $small = $img.Fit "800x800" }}{{ end -}}
   <figure class="photo photo--{{ $variant }}{{ if $temporary }} photo--temporary{{ end }}">
     {{- /* With "link" the photo opens in the photo viewer (lightbox.html),
-           which shows the large file with the credit under it. Without the
-           script the link opens that file. */ -}}
-    {{- if .link }}<a class="photo__link" href="{{ $large.RelPermalink }}" data-lightbox{{ if not $vector }} data-width="{{ $large.Width }}" data-height="{{ $large.Height }}"{{ end }}{{ with $credit }} data-caption="{{ . }}"{{ end }}>{{ end -}}
+           which shows the large file with its label beside the photo count
+           and the credit under it. Without the script the link opens that
+           file. */ -}}
+    {{- if .link }}<a class="photo__link" href="{{ $large.RelPermalink }}" data-lightbox{{ if not $vector }} data-width="{{ $large.Width }}" data-height="{{ $large.Height }}"{{ end }}{{ with $label }} data-label="{{ . }}"{{ end }}{{ with $credit }} data-caption="{{ . }}"{{ end }}>{{ end -}}
     {{- if $vector -}}
       <img class="photo__img" src="{{ $img.RelPermalink }}" alt="{{ $alt }}" loading="{{ .loading | default "lazy" }}">
     {{- else -}}
       <img class="photo__img" src="{{ $large.RelPermalink }}" srcset="{{ $small.RelPermalink }} {{ $small.Width }}w, {{ $large.RelPermalink }} {{ $large.Width }}w" sizes="{{ .sizes | default "100vw" }}" width="{{ $large.Width }}" height="{{ $large.Height }}" alt="{{ $alt }}" loading="{{ .loading | default "lazy" }}" decoding="async">
     {{- end -}}
     {{- if .link }}</a>{{ end -}}
-    {{- if and $credit (ne $variant "thumb") }}<figcaption class="photo__credit mono">{{ $credit }}</figcaption>{{ end -}}
+    {{- /* What is printed on the photo: the label in its top corner and the
+           credit along its bottom edge. A thumbnail is too small for a
+           credit. */ -}}
+    {{- $showCredit := and $credit (ne $variant "thumb") -}}
+    {{- if or $label $showCredit -}}
+      <figcaption class="photo__caption mono">
+        {{- with $label }}<span class="photo__label">{{ . }}</span>{{ end }}
+        {{ if $showCredit }}<span class="photo__credit">{{ $credit }}</span>{{ end -}}
+      </figcaption>
+    {{- end -}}
   </figure>
 {{- else if eq $variant "thumb" -}}
   <div class="photo photo--thumb photo--placeholder">

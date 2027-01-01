@@ -5,7 +5,13 @@
        Params: label   what the photos show, read out as the dialog's name */ -}}
 <dialog class="lightbox surface-dark" id="lightbox" aria-label="{{ .label }}">
   <div class="lightbox__bar">
-    <p class="lightbox__count mono" aria-hidden="true">Photo <span data-lightbox-index>01</span> / <span data-lightbox-total>01</span></p>
+    {{- /* The script reads both out through the status line below. The
+           label is the word printed on the photo, such as "Prototype"; it
+           is hidden for a photo without one. */}}
+    <div class="lightbox__info" aria-hidden="true">
+      <p class="lightbox__count mono">Photo <span data-lightbox-index>01</span> / <span data-lightbox-total>01</span></p>
+      <p class="lightbox__label tag" data-lightbox-label hidden></p>
+    </div>
     <p class="visually-hidden" aria-live="polite" data-lightbox-status></p>
     <button class="lightbox__close mono" type="button" data-lightbox-close>Close{{ partial "icon.html" (dict "name" "x") }}</button>
   </div>

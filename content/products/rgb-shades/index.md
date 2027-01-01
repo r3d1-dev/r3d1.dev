@@ -16,35 +16,35 @@ platform: ESP32-C6 · 68 RGB LEDs · BLE
 # Photographs go in this folder. List them here with alt text; every slot
 # without a file shows a "no photo yet" placeholder instead.
 #
-# TEMPORARY PHOTOS. The six "temporary-*.jpg" files are stand-ins. They are
-# not R3D1's photos and do not show R3D1's board, so they must never be
-# published. "temporary: true" keeps them to the local preview ("hugo
-# server"): a production build stops with an error while it is set. Git
-# ignores the files, so they are not in the repository. "credit" is the line
-# printed on every photo. To go live, replace them with R3D1's own photos,
-# delete the six files, and remove "credit" and "temporary".
+# These are R3D1's own photos of RGB Shades. Each file is a cleaned copy of
+# a phone photo: cropped, colours set for the web, and saved without the
+# location and camera data a phone adds. Give a new photo the same treatment
+# before it goes in here (see "Photos" in README.md).
 build:
   publishResources: false      # image files reach the output only when shown
 photos:
-  temporary: true
-  credit: Temporary photo, not the R3D1 product.
+  # A word printed on every photo, and beside the photo count in the photo
+  # viewer. The glasses in these photos are a prototype. Remove the line once
+  # the photos show the version that is sold. One photo can carry its own
+  # label, or label: "" for none.
+  label: Prototype
   hero:                        # homepage hero
-    src: temporary-lit-blue.jpg
-    alt: "Temporary photo: RGB LED glasses lying on a dark surface, LEDs lit blue and violet"
+    src: rgb-shades-controller-side.jpg
+    alt: "RGB Shades from the side with the LEDs lit: the controller board on one arm, with two buttons and a red light"
   gallery:                     # up to five; the first is the main photo
-    - src: temporary-lit.jpg
-      alt: "Temporary photo: RGB LED glasses with every LED lit, in rainbow colours"
-    - src: temporary-unlit.jpg
-      alt: "Temporary photo: RGB LED glasses switched off, showing the grid of LEDs"
-    - src: temporary-lit-blue.jpg
-      alt: "Temporary photo: RGB LED glasses with LEDs lit blue and violet"
-    - src: temporary-side.jpg
-      alt: "Temporary photo: RGB LED glasses from the side, showing the controller on one arm"
-    - src: temporary-parts.jpg
-      alt: "Temporary photo: the parts of an RGB LED glasses kit laid out before assembly"
+    - src: rgb-shades-three-quarter.jpg
+      alt: "RGB Shades LED glasses on a table, seen from the front left, every LED lit in pink, white and orange"
+    - src: rgb-shades-front.jpg
+      alt: "RGB Shades from the front: five rows of LEDs, the top row orange and the rest pink and violet, mirrored in the table"
+    - src: rgb-shades-controller-side.jpg
+      alt: "RGB Shades from the side with the LEDs lit: the controller board on one arm, with two buttons and a red light"
+    - src: rgb-shades-from-above.jpg
+      alt: "RGB Shades seen from above with the LEDs lit, a cable plugged into the end of the far arm"
+    - src: rgb-shades-panel.jpg
+      alt: "The RGB Shades circuit boards as one panel before assembly: the LED front, the controller arm, the second arm and the hinge parts"
   detail:                      # wide photo under the overview
-    src: temporary-rear.jpg
-    alt: "Temporary photo: the back of RGB LED glasses, seen from the wearer's side"
+    src: rgb-shades-controller.jpg
+    alt: "Close-up of the controller board on the arm: two buttons, a slide switch, two rows of labelled pads and a lit red LED"
 
 # One row per version, shown under "Where to buy". "amount" is text, shown
 # as written; "note" is the small line under the version's name. Leave

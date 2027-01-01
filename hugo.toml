@@ -67,6 +67,14 @@ disableHugoGeneratorInject = true
   [params.notify]
     url = 'https://script.google.com/macros/s/AKfycbxBQw5OezikCDXHmlusEgCIvriQgbN5oy9NK9zrrNypCyCeCsHoxdJ2tWegjN4QHQB5/exec'
 
+# Photos: how Hugo saves the resized copies it makes. 85 keeps the edges of
+# the lit LEDs clean (Hugo's own default is 75), and Lanczos is the sharpest
+# resizing method.
+[imaging]
+  resampleFilter = 'Lanczos'
+  [imaging.jpeg]
+    quality = 85
+
 # Google Analytics. "id" is the property's Measurement ID (G-...). While it
 # is set, visitors are asked in a banner whether their visit may be counted,
 # and Google Analytics loads only after they accept, and only on the published
